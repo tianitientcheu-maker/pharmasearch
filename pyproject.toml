@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pharmasearch"
+version = "0.1.0"
+description = "Offline, explainable medication label search across local multilingual catalogues"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{name = "PharmaSearch contributors"}]
+keywords = ["pharmacy", "search", "offline", "normalization", "multilingual"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Text Processing :: Indexing",
+]
+dependencies = []
+
+[project.scripts]
+pharmasearch = "pharmasearch.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/tianitientcheu-maker/pharmasearch"
+Issues = "https://github.com/tianitientcheu-maker/pharmasearch/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 96
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]

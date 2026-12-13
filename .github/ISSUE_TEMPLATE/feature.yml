@@ -1,0 +1,20 @@
+name: Language or integration proposal
+description: Propose a parsing rule, source reader or independent use
+body:
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What workflow would this improve?
+      description: No real records or confidential details.
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Invented example, counterexample and case requiring review
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Public licence link if relevant

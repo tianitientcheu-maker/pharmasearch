@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "version": "demo-1",
+  "source": "Invented labels for software tests only",
+  "products": [
+    {
+      "id": "a25",
+      "name": "Zéfalyne",
+      "aliases": [
+        "Zefalina"
+      ],
+      "form": "comprimé",
+      "ingredients": [
+        {
+          "name": "noravelle",
+          "aliases": [
+            "noravella"
+          ],
+          "strength": "25 mg"
+        }
+      ]
+    },
+    {
+      "id": "a50",
+      "name": "Zéfalyne",
+      "aliases": [
+        "Zefalina"
+      ],
+      "form": "tablet",
+      "ingredients": [
+        {
+          "name": "noravelle",
+          "aliases": [
+            "noravella"
+          ],
+          "strength": "50 mg"
+        }
+      ]
+    },
+    {
+      "id": "a25s",
+      "name": "Zéfalyne",
+      "aliases": [
+        "Zefalina"
+      ],
+      "form": "suppositoire",
+      "ingredients": [
+        {
+          "name": "noravelle",
+          "aliases": [
+            "noravella"
+          ],
+          "strength": "25 mg"
+        }
+      ]
+    },
+    {
+      "id": "a25x",
+      "name": "Zéfalyne",
+      "aliases": [
+        "Zefalina"
+      ],
+      "form": "cp lp",
+      "ingredients": [
+        {
+          "name": "noravelle",
+          "aliases": [
+            "noravella"
+          ],
+          "strength": "25 mg"
+        }
+      ]
+    },
+    {
+      "id": "b10",
+      "name": "Lunéxil",
+      "form": "suspension buvable",
+      "ingredients": [
+        {
+          "name": "sovalune",
+          "strength": "50 mg/5 mL"
+        }
+      ]
+    },
+    {
+      "id": "duo",
+      "name": "Duovéla",
+      "form": "capsule",
+      "ingredients": [
+        {
+          "name": "noravelle",
+          "aliases": [
+            "noravella"
+          ],
+          "strength": "25 mg"
+        },
+        {
+          "name": "sovalune",
+          "strength": "5 mg"
+        }
+      ]
+    },
+    {
+      "id": "d1",
+      "name": "Orphelune",
+      "form": "cream",
+      "ingredients": [
+        {
+          "name": "perlavine",
+          "strength": "1 % m/m"
+        }
+      ]
+    },
+    {
+      "id": "c25",
+      "name": "Navoryl",
+      "form": "capsule",
+      "ingredients": [
+        {
+          "name": "méravol",
+          "strength": "25 µg"
+        }
+      ]
+    }
+  ]
+}

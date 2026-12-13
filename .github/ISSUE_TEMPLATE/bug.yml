@@ -1,0 +1,25 @@
+name: Reproducible problem
+description: Report a problem with invented data only
+body:
+  - type: markdown
+    attributes:
+      value: For sensitive findings follow SECURITY.md. Never post real queries, patient data, screenshots of real systems or private catalogues.
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Minimal synthetic catalogue and query
+      description: Use invented labels, identifiers and amounts.
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Expected and observed status, candidate IDs and reasons
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Package version, Python version and OS
+    validations:
+      required: true
