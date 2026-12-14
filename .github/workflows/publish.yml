@@ -1,0 +1,117 @@
+name: Publish to PyPI
+run-name: ${{ inputs.publish && 'Publish' || 'Check' }} ${{ inputs.tag }} on PyPI
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published GitHub release tag (vX.Y.Z)
+        required: true
+        type: string
+      publish:
+        description: Publish the verified archives to PyPI
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: pharmasearch-pypi
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: >-
+      github.repository_id == '1495395380' && github.ref == 'refs/heads/main' &&
+      github.actor_id == github.repository_owner_id && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      wheel: ${{ steps.release.outputs.wheel }}
+      source: ${{ steps.release.outputs.source }}
+      need_wheel: ${{ steps.release.outputs.need_wheel }}
+      need_source: ${{ steps.release.outputs.need_source }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test release safeguards
+        run: python3 -I -m unittest discover -s .github/scripts -v
+      - name: Check tag, CI, archives, manifest and PyPI
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python3 -I .github/scripts/pypi_release.py
+
+  publish:
+    needs: check
+    if: inputs.publish && (needs.check.outputs.need_wheel == 'true' || needs.check.outputs.need_source == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/pharmasearch/${{ needs.check.outputs.version }}/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download only missing files and pin their exact bytes
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          WHEEL_SHA: ${{ needs.check.outputs.wheel }}
+          SOURCE_SHA: ${{ needs.check.outputs.source }}
+          NEED_WHEEL: ${{ needs.check.outputs.need_wheel }}
+          NEED_SOURCE: ${{ needs.check.outputs.need_source }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          fetch() {
+            curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --retry 3 \
+              "https://github.com/tianitientcheu-maker/pharmasearch/releases/download/v${VERSION}/$1" -o "dist/$1"
+            printf '%s  %s\n' "$2" "dist/$1" | sha256sum --check --strict -
+          }
+          if [[ "$NEED_WHEEL" == true ]]; then fetch "pharmasearch-${VERSION}-py3-none-any.whl" "$WHEEL_SHA"; fi
+          if [[ "$NEED_SOURCE" == true ]]; then fetch "pharmasearch-${VERSION}.tar.gz" "$SOURCE_SHA"; fi
+      - name: Publish with PyPI Trusted Publishing and signed attestations
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          attestations: true
+
+  verify:
+    needs: [check, publish]
+    if: >-
+      !cancelled() && inputs.publish && needs.check.result == 'success' &&
+      (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      VERSION: ${{ needs.check.outputs.version }}
+      WHEEL_SHA: ${{ needs.check.outputs.wheel }}
+      SOURCE_SHA: ${{ needs.check.outputs.source }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Compare PyPI digests and install in a new environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I .github/scripts/pypi_release.py --verify-index
+          work=$(mktemp -d)
+          cd "$work"
+          python -I -m venv venv
+          printf 'pharmasearch==%s --hash=sha256:%s\n' "$VERSION" "$WHEEL_SHA" > approved.txt
+          venv/bin/python -I -m pip --isolated --disable-pip-version-check install \
+            --no-cache-dir --no-deps --only-binary=:all: --require-hashes \
+            --index-url https://pypi.org/simple/ -r approved.txt
+          venv/bin/python -I -c 'import os, pharmasearch, importlib.metadata as m; assert m.version("pharmasearch") == os.environ["VERSION"]'
